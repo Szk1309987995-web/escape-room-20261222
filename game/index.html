@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Clockmaker's Study — an escape room</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="title">🕰️ The Clockmaker's Study</div>
+    <div id="top-right"><span id="timer">00:00</span><button id="hint-btn" type="button">💡 Hint</button><button id="restart-btn" type="button">↺ Restart</button></div>
+  </header>
+
+  <!-- One room, one frame: the whole escape room is this SVG scene. -->
+  <svg id="room" viewBox="0 0 1280 620" width="1280" height="620" role="img" aria-label="The clockmaker's study">
+    <defs>
+      <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2b5553"/><stop offset="1" stop-color="#1d3a38"/>
+      </linearGradient>
+      <linearGradient id="woodGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#8a5f3c"/><stop offset="1" stop-color="#5d3d24"/>
+      </linearGradient>
+      <linearGradient id="woodDark" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#6e4a2e"/><stop offset="1" stop-color="#472c17"/>
+      </linearGradient>
+      <linearGradient id="brassGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#e8c85a"/><stop offset=".5" stop-color="#b8912a"/><stop offset="1" stop-color="#8a6d1c"/>
+      </linearGradient>
+      <linearGradient id="doorGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#7a4f2c"/><stop offset="1" stop-color="#54341b"/>
+      </linearGradient>
+      <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#7c5233"/><stop offset="1" stop-color="#4c2f1a"/>
+      </linearGradient>
+      <radialGradient id="lampGlow" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="clockFace" cx=".5" cy=".42" r=".65">
+        <stop offset="0" stop-color="#f7efdc"/><stop offset="1" stop-color="#d9c9a3"/>
+      </radialGradient>
+      <linearGradient id="stormGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1a2b4a"/><stop offset="1" stop-color="#0d1626"/>
+      </linearGradient>
+      <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000" flood-opacity=".45"/>
+      </filter>
+    </defs>
+
+    <!-- walls and floor -->
+    <rect x="0" y="0" width="1280" height="520" fill="url(#wallGrad)"/>
+    <rect x="0" y="520" width="1280" height="100" fill="url(#floorGrad)"/>
+    <g stroke="#3a2412" stroke-width="2" opacity=".55">
+      <line x1="0" y1="545" x2="1280" y2="545"/><line x1="0" y1="572" x2="1280" y2="572"/><line x1="0" y1="598" x2="1280" y2="598"/>
+      <line x1="180" y1="520" x2="160" y2="620"/><line x1="520" y1="520" x2="520" y2="620"/><line x1="900" y1="520" x2="920" y2="620"/>
+    </g>
+    <rect x="0" y="505" width="1280" height="16" fill="#3c2716"/>
+    <!-- rug -->
+    <ellipse cx="640" cy="585" rx="330" ry="26" fill="#7a2e2e"/>
+    <ellipse cx="640" cy="585" rx="290" ry="20" fill="#93403a"/>
+    <ellipse cx="640" cy="585" rx="240" ry="14" fill="#c9a25e" opacity=".8"/>
+    <ellipse cx="640" cy="585" rx="200" ry="10" fill="#7a2e2e"/>
+
+    <!-- window: storm outside -->
+    <g id="hs-window" class="hotspot" data-hotspot="window">
+      <rect x="52" y="38" width="190" height="158" rx="6" fill="#241a10" filter="url(#softShadow)"/>
+      <rect x="60" y="46" width="174" height="142" fill="url(#stormGrad)"/>
+      <g stroke="#5f7fb0" stroke-width="2" opacity=".7">
+        <line x1="90" y1="46" x2="78" y2="90"/><line x1="130" y1="46" x2="118" y2="96"/><line x1="170" y1="46" x2="158" y2="92"/><line x1="210" y1="46" x2="198" y2="94"/>
+        <line x1="100" y1="110" x2="88" y2="150"/><line x1="150" y1="108" x2="138" y2="152"/><line x1="200" y1="110" x2="188" y2="150"/>
+      </g>
+      <path d="M150 50 L138 84 L150 80 L140 118 L168 76 L154 80 L166 50 Z" fill="#ffe9a8" opacity=".9"/>
+      <line x1="147" y1="46" x2="147" y2="188" stroke="#241a10" stroke-width="8"/>
+      <line x1="60" y1="117" x2="234" y2="117" stroke="#241a10" stroke-width="8"/>
+      <rect x="52" y="196" width="190" height="10" rx="3" fill="#3c2716"/>
+    </g>
+
+    <!-- bookshelf -->
+    <g id="hs-bookshelf" class="hotspot" data-hotspot="bookshelf">
+      <rect x="40" y="230" width="300" height="290" rx="4" fill="url(#woodDark)" filter="url(#softShadow)"/>
+      <rect x="52" y="242" width="276" height="76" fill="#2a1a0e"/>
+      <rect x="52" y="330" width="276" height="76" fill="#2a1a0e"/>
+      <rect x="52" y="418" width="276" height="76" fill="#2a1a0e"/>
+      <g id="books-top"></g>
+      <g id="books-mid"></g>
+      <g id="books-bot"></g>
+      <rect x="40" y="230" width="300" height="12" fill="#8a5f3c"/>
+    </g>
+
+    <!-- painting: three owls, the clue hidden in plain sight -->
+    <g id="hs-painting" class="hotspot" data-hotspot="painting">
+      <rect x="428" y="52" width="264" height="196" rx="4" fill="url(#brassGrad)" filter="url(#softShadow)"/>
+      <rect x="440" y="64" width="240" height="172" fill="#22331f"/>
+      <path d="M448 210 Q560 150 672 205" stroke="#4a2f1a" stroke-width="10" fill="none"/>
+      <g id="owl1"><ellipse cx="490" cy="150" rx="26" ry="34" fill="#6b4a2f"/><circle cx="481" cy="140" r="8" fill="#f7efdc"/><circle cx="499" cy="140" r="8" fill="#f7efdc"/><circle cx="482" cy="141" r="3.4" fill="#14100a"/><circle cx="500" cy="141" r="3.4" fill="#14100a"/><path d="M490 152 L484 162 L496 162 Z" fill="#e8a33d"/><ellipse cx="516" cy="200" rx="10" ry="13" fill="#8a5f3c"/><path d="M516 186 L510 194 L522 194 Z" fill="#6b4a2f"/><text x="516" y="208" font-size="9" fill="#f7efdc" text-anchor="middle" font-family="serif">2</text></g>
+      <g id="owl2"><ellipse cx="560" cy="138" rx="30" ry="38" fill="#7a5636"/><circle cx="550" cy="128" r="9" fill="#f7efdc"/><circle cx="570" cy="128" r="9" fill="#f7efdc"/><circle cx="551" cy="129" r="3.8" fill="#14100a"/><circle cx="571" cy="129" r="3.8" fill="#14100a"/><path d="M560 140 L553 151 L567 151 Z" fill="#e8a33d"/><ellipse cx="560" cy="200" rx="10" ry="13" fill="#8a5f3c"/><path d="M560 186 L554 194 L566 194 Z" fill="#6b4a2f"/><text x="560" y="208" font-size="9" fill="#f7efdc" text-anchor="middle" font-family="serif">5</text></g>
+      <g id="owl3"><ellipse cx="630" cy="150" rx="26" ry="34" fill="#5d3d24"/><circle cx="621" cy="140" r="8" fill="#f7efdc"/><circle cx="639" cy="140" r="8" fill="#f7efdc"/><circle cx="622" cy="141" r="3.4" fill="#14100a"/><circle cx="640" cy="141" r="3.4" fill="#14100a"/><path d="M630 152 L624 162 L636 162 Z" fill="#e8a33d"/><ellipse cx="604" cy="200" rx="10" ry="13" fill="#8a5f3c"/><path d="M604 186 L598 194 L610 194 Z" fill="#6b4a2f"/><text x="604" y="208" font-size="9" fill="#f7efdc" text-anchor="middle" font-family="serif">9</text></g>
+      <text x="560" y="232" font-size="11" fill="#c9a25e" text-anchor="middle" font-family="serif" font-style="italic">“The Night Watchers” — E. Alder</text>
+    </g>
+
+    <!-- wall clock, stopped at 7:25 -->
+    <g id="hs-clock" class="hotspot" data-hotspot="clock">
+      <circle cx="800" cy="150" r="86" fill="url(#brassGrad)" filter="url(#softShadow)"/>
+      <circle cx="800" cy="150" r="74" fill="url(#clockFace)"/>
+      <g font-family="serif" font-size="15" fill="#2a1a0e" text-anchor="middle">
+        <text x="800" y="92">XII</text><text x="800" y="216">VI</text><text x="862" y="155">III</text><text x="738" y="155">IX</text>
+      </g>
+      <g stroke="#2a1a0e" stroke-width="2">
+        <line x1="800" y1="82" x2="800" y2="90"/><line x1="800" y1="210" x2="800" y2="218"/><line x1="732" y1="150" x2="740" y2="150"/><line x1="860" y1="150" x2="868" y2="150"/>
+      </g>
+      <line x1="800" y1="150" x2="772" y2="182" stroke="#2a1a0e" stroke-width="7" stroke-linecap="round"/>
+      <line x1="800" y1="150" x2="848" y2="193" stroke="#2a1a0e" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="800" cy="150" r="6" fill="#b8912a"/>
+      <rect id="clock-crank-slot" x="793" y="228" width="14" height="12" rx="2" fill="#3c2716"/>
+      <text id="clock-label" x="800" y="262" font-size="12" fill="#c9a25e" text-anchor="middle" font-family="serif">stopped at 7:25</text>
+    </g>
+
+    <!-- desk with drawer and magnifying glass -->
+    <g id="hs-desk" class="hotspot" data-hotspot="desk">
+      <rect x="380" y="380" width="430" height="26" rx="4" fill="url(#woodGrad)" filter="url(#softShadow)"/>
+      <rect x="396" y="406" width="16" height="114" fill="#472c17"/>
+      <rect x="778" y="406" width="16" height="114" fill="#472c17"/>
+      <rect x="520" y="406" width="150" height="70" rx="3" fill="url(#woodDark)" stroke="#2a1a0e" stroke-width="2"/>
+      <rect x="534" y="420" width="122" height="42" rx="3" fill="none" stroke="#8a5f3c" stroke-width="2"/>
+      <g id="hs-drawer" class="hotspot" data-hotspot="drawer">
+        <rect x="520" y="406" width="150" height="70" rx="3" fill="url(#woodDark)" stroke="#2a1a0e" stroke-width="2"/>
+        <circle cx="595" cy="441" r="9" fill="#1d130a"/><circle cx="595" cy="441" r="4" fill="#c9a25e"/>
+        <text x="595" y="470" font-size="11" fill="#c9a25e" text-anchor="middle" font-family="serif">locked drawer</text>
+      </g>
+      <g id="hs-glass" class="hotspot" data-hotspot="glass">
+        <circle cx="742" cy="366" r="17" fill="#bcd6e8" opacity=".85" stroke="#b8912a" stroke-width="5"/>
+        <line x1="756" y1="380" x2="776" y2="398" stroke="#b8912a" stroke-width="6" stroke-linecap="round"/>
+      </g>
+      <rect x="420" y="360" width="26" height="20" rx="2" fill="#1d130a"/>
+      <path d="M433 342 q4 -14 0 -22 M433 342 q-6 -12 -2 -22" stroke="#ffca5f" stroke-width="3" fill="none"/>
+      <ellipse cx="433" cy="336" rx="7" ry="10" fill="#ffca5f" opacity=".9"/>
+      <circle cx="433" cy="336" r="16" fill="url(#lampGlow)"/>
+    </g>
+
+    <!-- brass safe with dial -->
+    <g id="hs-safe" class="hotspot" data-hotspot="safe">
+      <rect x="880" y="380" width="170" height="140" rx="6" fill="#2c2f33" stroke="#15171a" stroke-width="3" filter="url(#softShadow)"/>
+      <rect x="892" y="392" width="146" height="116" rx="4" fill="none" stroke="#45484d" stroke-width="2"/>
+      <g id="safe-dial"><circle cx="965" cy="440" r="30" fill="url(#brassGrad)"/><circle cx="965" cy="440" r="22" fill="#3a2c14"/><line x1="965" y1="440" x2="965" y2="420" stroke="#e8c85a" stroke-width="3"/></g>
+      <rect id="safe-cover" x="935" y="410" width="60" height="60" rx="30" fill="#6b6f75" opacity=".0"/>
+      <g id="safe-keyhole"><circle cx="965" cy="488" r="7" fill="#15171a"/><circle cx="965" cy="488" r="3" fill="#c9a25e"/></g>
+      <rect x="1000" y="430" width="26" height="10" rx="3" fill="#8a8f96"/>
+      <text x="965" y="402" font-size="11" fill="#c9a25e" text-anchor="middle" font-family="serif">ALDER &amp; SON</text>
+    </g>
+
+    <!-- door with keypad -->
+    <g id="hs-door" class="hotspot" data-hotspot="door">
+      <rect x="1080" y="150" width="180" height="370" rx="4" fill="url(#doorGrad)" stroke="#2a1a0e" stroke-width="3" filter="url(#softShadow)"/>
+      <rect x="1098" y="172" width="144" height="140" rx="3" fill="none" stroke="#3c2716" stroke-width="3"/>
+      <rect x="1098" y="330" width="144" height="140" rx="3" fill="none" stroke="#3c2716" stroke-width="3"/>
+      <circle id="door-knob" cx="1240" cy="345" r="10" fill="url(#brassGrad)"/>
+      <g id="hs-keypad" class="hotspot" data-hotspot="keypad">
+        <rect x="1096" y="238" width="52" height="66" rx="4" fill="#15171a" stroke="#45484d" stroke-width="2"/>
+        <rect id="keypad-screen" x="1102" y="244" width="40" height="14" rx="2" fill="#222"/>
+        <g id="keypad-dots" fill="#3a3f45">
+          <circle cx="1108" cy="270" r="3"/><circle cx="1122" cy="270" r="3"/><circle cx="1136" cy="270" r="3"/>
+          <circle cx="1108" cy="282" r="3"/><circle cx="1122" cy="282" r="3"/><circle cx="1136" cy="282" r="3"/>
+          <circle cx="1108" cy="294" r="3"/><circle cx="1122" cy="294" r="3"/><circle cx="1136" cy="294" r="3"/>
+        </g>
+      </g>
+      <g id="door-open-glow" opacity="0"><rect x="1084" y="154" width="172" height="362" fill="#ffe9a8" opacity=".25"/></g>
+    </g>
+  </svg>
+
+  <div id="message">You wake on the rug of a clockmaker's study. The door is locked. Find a way out.</div>
+
+  <div id="inventory-bar">
+    <span id="inv-label">Inventory</span>
+    <div id="slots"></div>
+    <span id="selected-hint">Click an item to select it, then click where to use it.</span>
+  </div>
+
+  <!-- intro overlay -->
+  <div id="overlay-intro" class="overlay">
+    <div class="panel">
+      <h1>The Clockmaker's Study</h1>
+      <p class="sub">An original escape room · one room · three locks · one way out</p>
+      <p>Rain hammers the window. You wake on the rug of Elias Alder's study, and the
+      door is locked from the inside. The clock has stopped at 7:25. Somewhere in this
+      room, the old clockmaker hid everything you need — in plain sight.</p>
+      <p class="how">🖱️ Click things to look, take and use them. ⌨️ Press <b>H</b> for a hint, <b>R</b> to restart.
+      Your inventory sits below the room.</p>
+      <button id="begin-btn" type="button">Begin — wake up</button>
+    </div>
+  </div>
+
+  <!-- drawer combination modal -->
+  <div id="overlay-drawer" class="overlay hidden">
+    <div class="panel small">
+      <h2>Locked drawer</h2>
+      <p>Three brass wheels. The painting watches you.</p>
+      <div id="combo-wheels">
+        <div class="wheel"><button data-wheel="0" data-dir="1" type="button">▲</button><span id="wheel-0">0</span><button data-wheel="0" data-dir="-1" type="button">▼</button></div>
+        <div class="wheel"><button data-wheel="1" data-dir="1" type="button">▲</button><span id="wheel-1">0</span><button data-wheel="1" data-dir="-1" type="button">▼</button></div>
+        <div class="wheel"><button data-wheel="2" data-dir="1" type="button">▲</button><span id="wheel-2">0</span><button data-wheel="2" data-dir="-1" type="button">▼</button></div>
+      </div>
+      <div class="row"><button id="combo-open" type="button">Try the drawer</button><button id="combo-close" type="button" class="ghost">Step back</button></div>
+    </div>
+  </div>
+
+  <!-- safe dial modal -->
+  <div id="overlay-safe" class="overlay hidden">
+    <div class="panel small">
+      <h2>The brass safe</h2>
+      <p id="dial-stage">Turn the dial: first left, to the hour.</p>
+      <div id="dial-face"><span id="dial-needle">▲</span><span id="dial-value">0</span></div>
+      <div class="row"><button id="dial-left" type="button">⟲ Turn left</button><button id="dial-right" type="button">Turn right ⟳</button></div>
+      <div class="row"><button id="dial-close" type="button" class="ghost">Step back</button></div>
+    </div>
+  </div>
+
+  <!-- door keypad modal -->
+  <div id="overlay-keypad" class="overlay hidden">
+    <div class="panel small">
+      <h2>Door keypad</h2>
+      <p id="keypad-state">Enter the four-digit code.</p>
+      <div id="keypad-display">_ _ _ _</div>
+      <div id="keypad-grid">
+        <button data-key="1" type="button">1</button><button data-key="2" type="button">2</button><button data-key="3" type="button">3</button>
+        <button data-key="4" type="button">4</button><button data-key="5" type="button">5</button><button data-key="6" type="button">6</button>
+        <button data-key="7" type="button">7</button><button data-key="8" type="button">8</button><button data-key="9" type="button">9</button>
+        <button data-key="C" type="button">C</button><button data-key="0" type="button">0</button><button data-key="E" type="button">✓</button>
+      </div>
+      <div class="row"><button id="keypad-close" type="button" class="ghost">Step back</button></div>
+    </div>
+  </div>
+
+  <!-- painting zoom modal -->
+  <div id="overlay-painting" class="overlay hidden">
+    <div class="panel">
+      <h2>“The Night Watchers”</h2>
+      <p id="painting-text">Three owls on a branch, each clutching an acorn. The acorns are carved so small you can barely see them.</p>
+      <div id="painting-zoom" class="hidden">
+        <div class="owl-zoom"><span class="owl-face">🦉</span><span class="acorn-num">2</span><span class="owl-cap">first owl</span></div>
+        <div class="owl-zoom"><span class="owl-face">🦉</span><span class="acorn-num">5</span><span class="owl-cap">second owl</span></div>
+        <div class="owl-zoom"><span class="owl-face">🦉</span><span class="acorn-num">9</span><span class="owl-cap">third owl</span></div>
+      </div>
+      <div class="row"><button id="painting-close" type="button">Step back</button></div>
+    </div>
+  </div>
+
+  <!-- note modal -->
+  <div id="overlay-note" class="overlay hidden">
+    <div class="panel small">
+      <h2>A torn note</h2>
+      <p class="note-text">“The safe turns as the clock stands: left to the hour, right to the minute.
+      The door remembers the owls, and the hour they keep. — E.”</p>
+      <div class="row"><button id="note-close" type="button">Put it away</button></div>
+    </div>
+  </div>
+
+  <!-- win overlay -->
+  <div id="overlay-win" class="overlay hidden">
+    <div class="panel">
+      <h1>🚪 You escaped!</h1>
+      <p id="win-stats">The rain is still falling, but you are out in it — free.</p>
+      <p class="sub">The Clockmaker's Study · Elias Alder would have approved.</p>
+      <button id="win-restart" type="button">Play again</button>
+    </div>
+  </div>
+</div>
+<script src="src/audio.js"></script>
+<script src="src/puzzles.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
